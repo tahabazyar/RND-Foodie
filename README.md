@@ -1,47 +1,73 @@
-Install Requirements
+# RND Foodie
 
-Make sure you have installed:
+A food-control dashboard for café staff to review fridge temperatures, record food-safety checks and keep a diary of deliveries and daily operations.
 
-- Node.js (LTS version)
-- PostgreSQL
+## From fridge monitor to dashboard
 
-Check Node is installed:
+The client's fridges used Testo monitors. To review several sensors together, staff can upload a CSV export from Testo Data Analysis. Each sensor column becomes a series of timestamped readings. Staff can then choose a fridge, filter by date, review alerts and export the readings currently on screen.
 
-```bash
-node -v
-npm -v
+**Taha Bazyar's contribution.** I built the Testo workflow across the dashboard, Express API and PostgreSQL database. One practical problem was overlapping exports. The importer identifies each reading by its sensor and timestamp, so uploading the same file twice skips previously stored readings. [Initial integration](https://github.com/tahabazyar/RND-Foodie/commit/27d1e9858012e556c92e778814260e9e8c7189e5) · [CSV import, filters and export](https://github.com/tahabazyar/RND-Foodie/commit/2e59999dfcafbffdcb4b016341b3b9f3e7367bca)
+
+The wider dashboard is a team project. This personal fork highlights my contribution and retains the team's history. [Original repository and contributors](https://github.com/fkv4662/RND-Foodie)
+
+## How the Testo workflow fits together
+
+| Layer | Responsibility |
+| --- | --- |
+| [React and TypeScript dashboard](frontend/src/TestoFridge.tsx) | Reads the selected file, submits the import, displays device and date filters, and exports the displayed rows. |
+| [Express routes](backend/src/routes/testo.routes.js) | Accept CSV imports and manual readings. Provide readings, alerts and device lists to the UI. |
+| [Import service](backend/src/services/testoService.js) | Parses semicolon-delimited sensor data, handles decimal commas, classifies temperatures and reports inserted and skipped readings. |
+| [PostgreSQL schema](backend/src/initTables.js) | Stores readings with a unique external identifier used by the importer's conflict handling. |
+
+The Testo integration accepts exported files. Mock ingestion is also available for development. Oven logging is a separate workflow with a [simulated gateway](simulated-gateway.js).
+
+## Try a fridge import
+
+Download the [synthetic two-fridge CSV](docs/examples/testo-demo.csv). In the running app, open the Testo fridge screen, select the file and choose **Upload Testo CSV**.
+
+| What to try | Expected result with a fresh local database |
+| --- | --- |
+| Upload the sample once | Two timestamps across two fridges produce four readings. |
+| Upload the same file again | Four previously stored readings are skipped. |
+| Clear the date filter and select Demo Fridge B | The two readings are 6.0 and 5.0 °C. The dashboard's current rule marks the first as an alert. |
+| Choose **Export Displayed CSV** | The exported file reflects the current selection. |
+
+## Local development
+
+Use Node.js 22.12 or later in the 22.x line, npm and a local PostgreSQL instance. The frontend lockfile records Vite's Node requirement. The backend initialises tables at startup, so use a dedicated development database and a role that can create tables.
+
+```sh
+git clone --branch dashboard-ui https://github.com/tahabazyar/RND-Foodie.git
+cd RND-Foodie
+createdb foodie_control
 ```
 
-Clone the Repository
-```in terminal
-git clone <https://github.com/fkv4662/RND-Foodie.git>
-cd fronted 'for frontend terminal'
-cd backend 'for backend terminal'
-```
+Create `backend/.env` with your own local connection details. Generate a signing secret locally, for example with `node -p "require('crypto').randomBytes(32).toString('hex')"`, and use its output for `JWT_SECRET`.
 
-Install Dependencies
-```
-npm install
-
-npm install bcryptjs
-```
-
-Envirovement 
-create an .env file and paste this
-```
+```dotenv
 PORT=4000
-DATABASE_URL=postgresql://postgres:Password1@localhost:5432/(YOUR DATABASE NAME CREATED)
-JWT_SECRET=super_secret_key
-
-- Then in the terminal run this (npm install dotenv)
-```
-```
-- Then Install PostgresSQL if not install
-- Then run (CREATE DATABASE foodie_control;)
-- Go back to vscode and start the server if connected should say 'Database connected'
+DATABASE_URL=postgresql://YOUR_LOCAL_USER:YOUR_LOCAL_PASSWORD@localhost:5432/foodie_control
+JWT_SECRET=REPLACE_WITH_GENERATED_VALUE
 ```
 
-Run it
-```
+For a local admin account, also set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the API. Use synthetic data for demonstrations. Keep this development setup local pending server-side authorisation review.
+
+In one terminal, from the repository root:
+
+```sh
+cd backend
+npm ci
 npm run dev
 ```
+
+In a second terminal, from the repository root:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the Vite address printed in the terminal (normally `http://localhost:5173`). The API uses port 4000. To check database connectivity, open `http://localhost:4000/api/db-test` locally.
+
+**Verification status.** These commands match the package scripts and configuration. A full clean install and browser run remain unverified. The frontend imports Axios without declaring it in the manifest or lockfile, and its TypeScript configuration requests a deprecation setting newer than the locked compiler. See the [frontend notes](frontend/README.md) before attempting a production build.
