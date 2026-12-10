@@ -2,94 +2,7 @@ const fs = require('fs/promises');
 const path = require('path');
 const { pool } = require('../db');
 
-/**
- * Temporary food-safety rule for fridge monitoring.
- * SAFE = 5°C or below
- * ALERT = above 5°C
- */
-function getStatusFromTemperature(temperature) {
-  return Number(temperature) > 5 ? 'ALERT' : 'SAFE';
-}
-
-/**
- * Converts a device/site name into a safe ID.
- * Example: "Test Fridge 1" becomes "testo-test-fridge-1".
- */
-function makeSafeDeviceId(deviceName) {
-  return `testo-${String(deviceName)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')}`;
-}
-
-/**
- * Trims and safely converts empty/undefined CSV cells.
- */
-function cleanCell(value) {
-  if (value === undefined || value === null) return '';
-  return String(value).trim();
-}
-
-/**
- * Parses one semicolon-separated CSV line.
- * Testo CSV exports use semicolons instead of commas.
- */
-function parseCsvLine(line) {
-  const cells = [];
-  let current = '';
-  let insideQuotes = false;
-
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    const nextChar = line[i + 1];
-
-    if (char === '"' && nextChar === '"') {
-      current += '"';
-      i++;
-    } else if (char === '"') {
-      insideQuotes = !insideQuotes;
-    } else if (char === ';' && !insideQuotes) {
-      cells.push(current);
-      current = '';
-    } else {
-      current += char;
-    }
-  }
-
-  cells.push(current);
-  return cells.map(cleanCell);
-}
-
-/**
- * Converts CSV number text into a JavaScript number.
- * Supports comma decimal format too, e.g. "4,5".
- */
-function parseNumber(value) {
-  const cleaned = cleanCell(value).replace(',', '.');
-
-  if (cleaned === '') {
-    return null;
-  }
-
-  const number = Number(cleaned);
-
-  if (Number.isNaN(number)) {
-    return null;
-  }
-
-  return number;
-}
-
-/**
- * Converts a Testo CSV column header into a clean device name.
- * Example:
- * "Test Fridge 1: Temperature (°C)" becomes "Test Fridge 1".
- */
-function getSensorNameFromHeader(header) {
-  return String(header)
-    .replace(/\s*:\s*Temperature\s*\(.*?\)\s*$/i, '')
-    .trim();
-}
+const { parseTestoCsvText, cleanCell, getStatusFromTemperature } = require('./testoCsv');
 
 /**
  * Converts frontend date/time filter values into PostgreSQL-friendly timestamps.
@@ -215,140 +128,29 @@ async function ingestMockTestoReadings() {
 }
 
 /**
- * Parses a real Testo CSV export.
- * Supports multiple sensors in one CSV file.
- */
-function parseTestoCsvText(csvText) {
-  if (!csvText || typeof csvText !== 'string') {
-    throw new Error('CSV text is required');
-  }
-
-  const normalizedText = csvText.replace(/^\uFEFF/, '');
-
-  const lines = normalizedText
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-
-  if (lines.length < 2) {
-    throw new Error('CSV file does not contain enough rows');
-  }
-
-  const headers = parseCsvLine(lines[0]);
-
-  if (headers.length < 2) {
-    throw new Error('CSV file must contain a timestamp column and at least one sensor column');
-  }
-
-  // First column is the timestamp. Every other column is treated as a sensor measurement.
-  const sensorColumns = headers.slice(1).map((header, index) => {
-    const deviceName = getSensorNameFromHeader(header);
-
-    return {
-      columnIndex: index + 1,
-      originalHeader: header,
-      deviceName,
-      deviceId: makeSafeDeviceId(deviceName),
-    };
-  });
-
-  const readings = [];
-  let rowsProcessed = 0;
-
-  for (let i = 1; i < lines.length; i++) {
-    const cells = parseCsvLine(lines[i]);
-
-    if (cells.length === 0) {
-      continue;
-    }
-
-    const recordedAt = cleanCell(cells[0]);
-
-    if (!recordedAt) {
-      continue;
-    }
-
-    rowsProcessed++;
-
-    for (const sensor of sensorColumns) {
-      const temperature = parseNumber(cells[sensor.columnIndex]);
-
-      if (temperature === null) {
-        continue;
-      }
-
-      // external_id prevents duplicate imports.
-      const externalId = `TESTO_CSV|${sensor.deviceId}|${recordedAt}`;
-
-      readings.push({
-        source: 'TESTO_CSV',
-        external_id: externalId,
-        device_id: sensor.deviceId,
-        device_name: sensor.deviceName,
-        location: sensor.deviceName,
-        temperature,
-        humidity: null,
-        status: getStatusFromTemperature(temperature),
-        recorded_at: recordedAt,
-      });
-    }
-  }
-
-  return {
-    timezoneHeader: headers[0],
-    sensors: sensorColumns,
-    rowsProcessed,
-    readings,
-  };
-}
-
-/**
  * Imports real Testo CSV data into PostgreSQL.
  * Duplicate rows are skipped using external_id.
  */
 async function importTestoCsvText(csvText, fileName = 'testo-export.csv') {
   const parsed = parseTestoCsvText(csvText);
 
-  let inserted = 0;
-  let skipped = 0;
-
-  for (const reading of parsed.readings) {
-    const query = `
-      INSERT INTO testo_readings (
-        source,
-        external_id,
-        device_id,
-        device_name,
-        location,
-        temperature,
-        humidity,
-        status,
-        recorded_at
-      )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-      ON CONFLICT (external_id) DO NOTHING
-    `;
-
-    const values = [
-      reading.source,
-      reading.external_id,
-      reading.device_id,
-      reading.device_name,
-      reading.location,
-      reading.temperature,
-      reading.humidity,
-      reading.status,
-      reading.recorded_at,
-    ];
-
-    const result = await pool.query(query, values);
-
-    if (result.rowCount === 1) {
-      inserted++;
-    } else {
-      skipped++;
-    }
-  }
+  // A single statement commits the whole file or leaves every row untouched.
+  const result = await pool.query(`
+    INSERT INTO testo_readings (
+      source, external_id, device_id, device_name, location,
+      temperature, humidity, status, recorded_at
+    )
+    SELECT source, external_id, device_id, device_name, location,
+           temperature, humidity, status, recorded_at
+    FROM jsonb_to_recordset($1::jsonb) AS reading(
+      source text, external_id text, device_id text, device_name text, location text,
+      temperature numeric, humidity numeric, status text, recorded_at timestamp
+    )
+    ORDER BY external_id
+    ON CONFLICT (external_id) DO NOTHING
+  `, [JSON.stringify(parsed.readings)]);
+  const inserted = result.rowCount;
+  const skipped = parsed.readings.length - inserted;
 
   return {
     fileName,

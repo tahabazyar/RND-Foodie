@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { InvalidCsvError } = require('../services/testoCsv');
 
 const {
   ingestMockTestoReadings,
@@ -60,6 +61,9 @@ router.post('/import-csv', async (req, res) => {
       result,
     });
   } catch (error) {
+    if (error instanceof InvalidCsvError || ['22007', '22008', '22001'].includes(error.code)) {
+      return res.status(400).json({ success: false, message: 'Invalid Testo CSV', error: error.message });
+    }
     console.error('Testo CSV import error:', error);
 
     res.status(500).json({
