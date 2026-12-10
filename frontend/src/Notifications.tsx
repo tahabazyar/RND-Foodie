@@ -22,7 +22,7 @@ export default function Notifications() {
 
   const fetchNotifications = async () => {
     try {
-      const response = await fetch("http://localhost:4000/api/notifications");
+      const response = await fetch("/api/notifications");
       const data = await response.json();
       setNotifications(data);
       setLoading(false);
@@ -34,7 +34,7 @@ export default function Notifications() {
 
   const markAsRead = async (id: number) => {
     try {
-      await fetch(`http://localhost:4000/api/notifications/${id}/read`, {
+      await fetch(`/api/notifications/${id}/read`, {
         method: "PUT"
       });
       setNotifications(notifications.map(n =>
@@ -47,7 +47,7 @@ export default function Notifications() {
 
   const markAllAsRead = async () => {
     try {
-      await fetch("http://localhost:4000/api/notifications/read-all", {
+      await fetch("/api/notifications/read-all", {
         method: "PUT"
       });
       setNotifications(notifications.map(n => ({ ...n, is_read: true })));
@@ -58,7 +58,7 @@ export default function Notifications() {
 
   const deleteNotification = async (id: number) => {
     try {
-      await fetch(`http://localhost:4000/api/notifications/${id}`, {
+      await fetch(`/api/notifications/${id}`, {
         method: "DELETE"
       });
       setNotifications(notifications.filter(n => n.id !== id));
@@ -188,7 +188,7 @@ export default function Notifications() {
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
             <button
               onClick={async () => {
-                await fetch("http://localhost:4000/api/notifications", {
+                await fetch("/api/notifications", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ title: "Temperature Alert!", message: "Hot food check temperature is below 75°C. Immediate action required!", type: "alert" })
@@ -201,7 +201,7 @@ export default function Notifications() {
             </button>
             <button
               onClick={async () => {
-                await fetch("http://localhost:4000/api/notifications", {
+                await fetch("/api/notifications", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ title: "Task Reminder", message: "CCP checks are due at 11:30 AM. Please complete them on time.", type: "warning" })
@@ -214,7 +214,7 @@ export default function Notifications() {
             </button>
             <button
               onClick={async () => {
-                await fetch("http://localhost:4000/api/notifications", {
+                await fetch("/api/notifications", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ title: "Task Completed!", message: "All CCP checks for today have been completed successfully.", type: "success" })

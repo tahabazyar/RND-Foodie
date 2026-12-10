@@ -19,7 +19,7 @@ export default function Delivery() {
 
   const handleRecord = async () => {
     try {
-      const res = await fetch("http://localhost:4000/api/delivery", {
+      const res = await fetch("/api/delivery", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -41,7 +41,7 @@ export default function Delivery() {
 
   const fetchLogs = async () => {
     try {
-      const res = await fetch("http://localhost:4000/api/delivery");
+      const res = await fetch("/api/delivery");
       const data = await res.json();
       setLogs(Array.isArray(data) ? data : []);
     } catch {

@@ -40,7 +40,7 @@ export default function CCPChecks() {
     try {
       for (const task of tasks) {
         if (task.status !== null) {
-          await fetch("http://localhost:4000/api/ccp/tasks", {
+          await fetch("/api/ccp/tasks", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -59,7 +59,7 @@ export default function CCPChecks() {
       const skippedTasks = tasks.filter(t => t.status === "skip");
 
       if (completedTasks.length === tasks.length) {
-        await fetch("http://localhost:4000/api/notifications", {
+        await fetch("/api/notifications", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -69,7 +69,7 @@ export default function CCPChecks() {
           })
         });
       } else if (skippedTasks.length > 0) {
-        await fetch("http://localhost:4000/api/notifications", {
+        await fetch("/api/notifications", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

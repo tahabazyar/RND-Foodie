@@ -19,7 +19,7 @@ export default function HotFoodCheck() {
       return;
     }
     try {
-      const response = await fetch("http://localhost:4000/api/ccp/hotfood", {
+      const response = await fetch("/api/ccp/hotfood", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -35,7 +35,7 @@ export default function HotFoodCheck() {
 
         // Auto create notification if temperature is below 75°C
         if (parseFloat(temperature) < 75) {
-          await fetch("http://localhost:4000/api/notifications", {
+          await fetch("/api/notifications", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
