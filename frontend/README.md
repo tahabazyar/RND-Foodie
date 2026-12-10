@@ -1,70 +1,16 @@
-# Getting Started with Create React App
+# RND Foodie frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The dashboard uses React, TypeScript, React Router and Vite. Start with the [project README](../README.md) for PostgreSQL setup, backend configuration and the Testo import walkthrough.
 
-## Available Scripts
+| Command from `frontend/` | Purpose |
+| --- | --- |
+| `npm ci` | Install dependencies from the frontend lockfile. |
+| `npm run dev` | Start Vite. The development configuration proxies `/api` requests to the backend on port 4000. Some screens also use that port directly. |
+| `npm run build` | Run the TypeScript compiler followed by the Vite production build. |
+| `npm run preview` | Serve an existing production build locally. |
 
-In the project directory, you can run:
+[Application entry and routes](src/main.tsx) · [Testo fridge screen](src/TestoFridge.tsx) · [Vite configuration](vite.config.ts)
 
-### `npm start`
+## Build and test status
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The [package manifest](package.json) defines the commands above. The [API helper](src/api.ts) imports Axios, which is missing from the manifest and lockfile. The [TypeScript configuration](tsconfig.json) sets `ignoreDeprecations` to `6.0`, while the lockfile selects TypeScript 4.9.5. A successful build from a clean checkout still needs verification. There is a starter test file, but the package defines no test script.
