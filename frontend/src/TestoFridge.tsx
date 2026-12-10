@@ -454,7 +454,7 @@ export default function TestoFridge() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
                 gap: '20px',
                 marginBottom: '24px',
               }}
@@ -555,7 +555,7 @@ export default function TestoFridge() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
                 gap: '14px',
                 marginTop: '16px',
               }}
@@ -877,7 +877,7 @@ function ReadingsTableView({
 
 const summaryGridStyle: CSSProperties = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
   gap: '16px',
   marginBottom: '24px',
 };
@@ -1004,7 +1004,7 @@ const infoBoxStyle: CSSProperties = {
 
 const readingGridStyle: CSSProperties = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))',
   gap: '16px',
 };
 
