@@ -10,6 +10,10 @@ The client's fridges used Testo monitors. To review several sensors together, st
 
 The wider dashboard is a team project. This personal fork highlights my contribution and retains the team's history. [Original repository and contributors](https://github.com/fkv4662/RND-Foodie)
 
+![Testo dashboard showing five safe readings and one alert](docs/images/testo.png)
+
+I built the Testo fridge-monitoring workflow for our team’s food-control dashboard. This synthetic CSV from two fridges produced six readings. The dashboard flagged one above 5°C.
+
 ## How the Testo workflow fits together
 
 | Layer | Responsibility |
