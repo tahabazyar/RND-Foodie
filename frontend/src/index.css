@@ -11,3 +11,44 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+.dashboard-grid {
+  --dashboard-columns: 135px minmax(0, 1fr);
+  --nav-gap: 26px;
+  --nav-padding: 28px 10px;
+  --nav-width: 100%;
+  --nav-item-padding: 14px 8px;
+  --nav-icon-size: 46px;
+  --nav-icon-gap: 10px;
+  --nav-label-size: 16px;
+  --content-padding: 20px;
+  --top-button-padding: 25px 30px;
+  --top-button-size: 29px;
+}
+
+.dashboard-nav {
+  flex-direction: column;
+}
+
+@media (max-width: 720px) {
+  .dashboard-grid {
+    --dashboard-columns: minmax(0, 1fr);
+    --nav-gap: 2px;
+    --nav-padding: 6px;
+    --nav-width: auto;
+    --nav-item-padding: 6px 9px;
+    --nav-icon-size: 20px;
+    --nav-icon-gap: 2px;
+    --nav-label-size: 12px;
+    --content-padding: 12px;
+    --top-button-padding: 10px 12px;
+    --top-button-size: 15px;
+    --schedule-row-columns: 1fr;
+    align-content: start;
+  }
+
+  .dashboard-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+}

@@ -158,54 +158,57 @@ export default function DashboardLayout({
       </div>
 
       {/* PAGE LAYOUT */}
-      <div
+      <div className="dashboard-grid"
         style={{
           display: "grid",
-          gridTemplateColumns: "135px 1fr",
+          gridTemplateColumns: "var(--dashboard-columns)",
           minHeight: "calc(100vh - 100px)",
         }}
       >
         {/* LEFT SIDEBAR */}
-        <aside
+        <aside className="dashboard-nav"
           style={{
             background: "#000",
             color: "#fff",
             display: "flex",
-            flexDirection: "column",
             alignItems: "center",
-            gap: "26px",
-            padding: "28px 10px",
+            gap: "var(--nav-gap)",
+            padding: "var(--nav-padding)",
           }}
         >
           {sideButtons.map((item) => {
             const isActive = location.pathname === item.path;
 
             return (
-              <div
+              <button type="button" aria-current={isActive ? "page" : undefined}
                 key={item.label}
                 onClick={() => navigate(item.path)}
                 style={{
                   textAlign: "center",
-                  width: "100%",
+                  flex: "0 0 auto",
+                  width: "var(--nav-width)",
+                  color: "inherit",
+                  border: 0,
+                  fontFamily: "inherit",
                   cursor: "pointer",
-                  padding: "14px 8px",
+                  padding: "var(--nav-item-padding)",
                   borderRadius: "12px",
                   background: isActive ? "#444" : "transparent",
                 }}
               >
-                <div style={{ fontSize: "46px", marginBottom: "10px" }}>
+                <div style={{ fontSize: "var(--nav-icon-size)", marginBottom: "var(--nav-icon-gap)" }}>
                   {item.icon}
                 </div>
 
                 <div
                   style={{
-                    fontSize: "16px",
+                    fontSize: "var(--nav-label-size)",
                     fontWeight: isActive ? 700 : 500,
                   }}
                 >
                   {item.label}
                 </div>
-              </div>
+              </button>
             );
           })}
         </aside>
@@ -217,6 +220,7 @@ export default function DashboardLayout({
               style={{
                 display: "flex",
                 gap: "12px",
+                flexWrap: "wrap",
                 padding: "12px 14px",
               }}
             >
@@ -233,9 +237,8 @@ export default function DashboardLayout({
                       location.pathname === item.path
                         ? "2px solid #111"
                         : "none",
-                    padding: "25px 30px",
-                    minWidth: "190px",
-                    fontSize: "29px",
+                    padding: "var(--top-button-padding)",
+                    fontSize: "var(--top-button-size)",
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
@@ -247,7 +250,7 @@ export default function DashboardLayout({
           )}
 
           {/* PAGE CONTENT */}
-          <div style={{ flex: 1, padding: "20px" }}>
+          <div style={{ flex: 1, padding: "var(--content-padding)" }}>
             <h2
               style={{
                 margin: "0 0 20px 0",

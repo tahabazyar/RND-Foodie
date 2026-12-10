@@ -598,7 +598,7 @@ export default function Schedule() {
                 />
               </label>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "14px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "14px" }}>
                 <label style={fieldLabelStyle}>
                   Time
                   <input
@@ -644,7 +644,7 @@ export default function Schedule() {
                 </label>
               )}
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "14px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "14px" }}>
                 <label style={fieldLabelStyle}>
                   Assign task to
                   <select
@@ -719,7 +719,7 @@ const toolbarStyle: React.CSSProperties = {
 
 const boardGridStyle: React.CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
   gap: "16px",
 };
 
@@ -780,7 +780,7 @@ const recurringPanelStyle: React.CSSProperties = {
 
 const recurringRowStyle: React.CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "minmax(180px, 2fr) minmax(110px, 1fr) minmax(160px, 1.4fr) auto",
+  gridTemplateColumns: "var(--schedule-row-columns, minmax(180px, 2fr) minmax(110px, 1fr) minmax(160px, 1.4fr) auto)",
   gap: "12px",
   alignItems: "center",
   padding: "12px 14px",
