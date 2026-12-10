@@ -6,9 +6,9 @@ A food-control dashboard for café staff to review fridge temperatures, record f
 
 The client's fridges used Testo monitors. To review several sensors together, staff can upload a CSV export from Testo Data Analysis. Each sensor column becomes a series of timestamped readings. Staff can then choose a fridge, filter by date, review alerts and export the readings currently on screen.
 
-**Taha Bazyar's contribution.** I built the Testo workflow across the dashboard, Express API and PostgreSQL database. One practical problem was overlapping exports. The importer identifies each reading by its sensor and timestamp, so uploading the same file twice skips previously stored readings. [Initial integration](https://github.com/tahabazyar/RND-Foodie/commit/27d1e9858012e556c92e778814260e9e8c7189e5) · [CSV import, filters and export](https://github.com/tahabazyar/RND-Foodie/commit/2e59999dfcafbffdcb4b016341b3b9f3e7367bca)
+**Taha Bazyar's contribution.** Our AUT team used MySQL for the project. I built the Testo workflow, from importing fridge readings through the Express API to displaying them on the dashboard. One practical problem was overlapping exports. The importer identifies each reading by its sensor and timestamp, so uploading the same file twice skips previously stored readings. [Initial integration](https://github.com/tahabazyar/RND-Foodie/commit/27d1e9858012e556c92e778814260e9e8c7189e5) · [CSV import, filters and export](https://github.com/tahabazyar/RND-Foodie/commit/2e59999dfcafbffdcb4b016341b3b9f3e7367bca)
 
-The wider dashboard is a team project. This personal fork highlights my contribution and retains the team's history. [Original repository and contributors](https://github.com/fkv4662/RND-Foodie)
+The current version of this fork runs on PostgreSQL. The wider dashboard is a team project. This personal fork highlights my contribution and retains the team's history. [Original repository and contributors](https://github.com/fkv4662/RND-Foodie)
 
 ![Testo dashboard showing five safe readings and one alert](docs/images/testo.png)
 
@@ -36,7 +36,7 @@ Download the [synthetic two-fridge CSV](docs/examples/testo-demo.csv). In the ru
 | Clear the date filter and select Demo Fridge B | The two readings are 6.0 and 5.0 °C. The dashboard's current rule marks the first as an alert. |
 | Choose **Export Displayed CSV** | The exported file reflects the current selection. |
 
-## Local development
+## Local development for this fork
 
 Use Node.js 22.12 or later in the 22.x line, npm and a local PostgreSQL instance. The frontend lockfile records Vite's Node requirement. The backend initialises tables at startup, so use a dedicated development database and a role that can create tables.
 
