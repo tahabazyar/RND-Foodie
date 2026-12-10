@@ -3,6 +3,50 @@ const router = express.Router();
 const { pool } = require("../db");
 const bcrypt = require("bcryptjs");
 
+const { requireAuthenticatedUser, requireRole } = require("../auth");
+const managementRoles = ["MANAGER", "ADMIN"];
+router.use(requireAuthenticatedUser);
+
+router.put("/:id/password", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { password } = req.body;
+
+    if (String(req.user.id) !== id && !managementRoles.includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: "Insufficient permissions" });
+    }
+
+    if (!password) {
+      return res.status(400).json({
+        success: false,
+        message: "Password is required",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const result = await pool.query(
+      "UPDATE users SET password_hash = $1 WHERE id = $2",
+      [hashedPassword, id]
+    );
+
+    if (!result.rowCount) return res.status(404).json({ success: false, message: "User not found" });
+
+    res.json({
+      success: true,
+      message: "Password updated",
+    });
+  } catch (error) {
+    console.error("Password update error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Could not update password",
+    });
+  }
+});
+
+router.use(requireRole(...managementRoles));
+
 // GET users
 router.get("/", async (req, res) => {
   try {
@@ -156,38 +200,6 @@ router.delete("/:id", async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Could not delete user",
-    });
-  }
-});
-
-router.put("/:id/password", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { password } = req.body;
-
-    if (!password) {
-      return res.status(400).json({
-        success: false,
-        message: "Password is required",
-      });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    await pool.query(
-      "UPDATE users SET password_hash = $1 WHERE id = $2",
-      [hashedPassword, id]
-    );
-
-    res.json({
-      success: true,
-      message: "Password updated",
-    });
-  } catch (error) {
-    console.error("Password update error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Could not update password",
     });
   }
 });

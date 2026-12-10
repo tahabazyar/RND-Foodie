@@ -1,61 +1,11 @@
 const express = require("express");
-const jwt = require("jsonwebtoken");
+const { requireAuthenticatedUser, requireRole } = require("../auth");
 const { pool } = require("../db");
 
 const router = express.Router();
 
-const SECRET = process.env.JWT_SECRET || "super_secret_key";
-
-function getRequestUser(req) {
-  const authHeader = req.headers.authorization || "";
-
-  if (!authHeader.startsWith("Bearer ")) {
-    return null;
-  }
-
-  const token = authHeader.slice(7);
-
-  try {
-    return jwt.verify(token, SECRET);
-  } catch {
-    return null;
-  }
-}
-
-function requireAuthenticatedUser(req, res, next) {
-  const user = getRequestUser(req);
-
-  if (!user) {
-    return res.status(401).json({
-      success: false,
-      message: "Authentication required",
-    });
-  }
-
-  req.user = user;
-  next();
-}
-
-function requireManager(req, res, next) {
-  const user = getRequestUser(req);
-
-  if (!user) {
-    return res.status(401).json({
-      success: false,
-      message: "Authentication required",
-    });
-  }
-
-  if (user.role !== "MANAGER") {
-    return res.status(403).json({
-      success: false,
-      message: "Only managers can manage schedule tasks",
-    });
-  }
-
-  req.user = user;
-  next();
-}
+router.use(requireAuthenticatedUser);
+const requireManager = requireRole("MANAGER");
 
 function parseWeekStart(value) {
   const base = value ? new Date(`${value}T00:00:00`) : new Date();
@@ -144,7 +94,7 @@ function normalizeTaskPayload(body) {
   };
 }
 
-router.get("/week", requireAuthenticatedUser, async (req, res) => {
+router.get("/week", async (req, res) => {
   try {
     const weekStart = parseWeekStart(req.query.weekStart);
     const weekDays = buildWeekDays(weekStart);
@@ -394,7 +344,7 @@ router.delete("/tasks/:id", requireManager, async (req, res) => {
   }
 });
 
-router.patch("/tasks/:id/completion", requireAuthenticatedUser, async (req, res) => {
+router.patch("/tasks/:id/completion", async (req, res) => {
   try {
     const { id } = req.params;
     const { occurrenceDate, completed } = req.body;

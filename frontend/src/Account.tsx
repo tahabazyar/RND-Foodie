@@ -1,3 +1,4 @@
+import { getAuthHeaders } from "./authHeaders";
 import { useState } from "react";
 import DashboardLayout from "./DashboardLayout";
 
@@ -20,11 +21,9 @@ export default function Account() {
     }
 
     try {
-      const res = await fetch(`http://localhost:4000/api/users/${user.id}/password`, {
+      const res = await fetch(`/api/users/${user.id}/password`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ password: newPassword }),
       });
 
