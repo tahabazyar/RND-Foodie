@@ -1,3 +1,4 @@
+import { getAuthHeaders } from "./authHeaders";
 import { useEffect, useState } from "react";
 import DashboardLayout from "./DashboardLayout";
 
@@ -36,7 +37,7 @@ export default function Admin() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const res = await fetch("http://localhost:4000/api/users");
+      const res = await fetch("/api/users", { headers: getAuthHeaders() });
       const data = await res.json();
 
       if (data.success) {
@@ -70,11 +71,9 @@ export default function Admin() {
       return;
     }
 
-    const res = await fetch("http://localhost:4000/api/users", {
+    const res = await fetch("/api/users", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getAuthHeaders(),
       body: JSON.stringify({
         username: newName,
         email: newEmail,
@@ -112,11 +111,9 @@ export default function Admin() {
       return;
     }
 
-    const res = await fetch(`http://localhost:4000/api/users/${editingUserId}`, {
+    const res = await fetch(`/api/users/${editingUserId}`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getAuthHeaders(),
       body: JSON.stringify({
         username: editName,
         email: editEmail,
@@ -149,8 +146,9 @@ export default function Admin() {
   const handleConfirmDelete = async () => {
     if (deletingUserId === null) return;
 
-    const res = await fetch(`http://localhost:4000/api/users/${deletingUserId}`, {
+    const res = await fetch(`/api/users/${deletingUserId}`, {
       method: "DELETE",
+      headers: getAuthHeaders(),
     });
 
     const data = await res.json();

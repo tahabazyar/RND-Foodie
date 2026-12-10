@@ -51,7 +51,7 @@ export default function DashboardLayout({
     { icon: "📋", label: "DIARY", path: "/diary" },
     { icon: "📝", label: "Tasks", path: "/tasks" },
     { icon: "🚚", label: "Delivery", path: "/delivery" },
-    ...(user?.role === "MANAGER"
+    ...((user?.role === "MANAGER" || user?.role === "ADMIN")
       ? [{ icon: "⚙️", label: "ADMIN", path: "/admin" }]
       : []),
   ];

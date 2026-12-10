@@ -1,14 +1,13 @@
 const express = require("express");
 const router = express.Router();
-const jwt = require("jsonwebtoken");
+const { signToken } = require("../auth");
 const bcrypt = require("bcryptjs");
 const { pool } = require("../db");
 
-const SECRET = process.env.JWT_SECRET || "super_secret_key";
 
 // ================= REGISTER =================
 router.post("/register", async (req, res) => {
-  const { username, email, password, role } = req.body;
+  const { username, email, password } = req.body;
 
   if (!username || !email || !password) {
     return res.status(400).json({
@@ -37,7 +36,7 @@ router.post("/register", async (req, res) => {
       INSERT INTO users (username, email, password_hash, role)
       VALUES ($1, $2, $3, $4)
       `,
-      [username, email, hashedPassword, role || "MANAGER"]
+      [username, email, hashedPassword, "CHEF"]
     );
 
     return res.json({
@@ -69,7 +68,7 @@ router.post("/login", async (req, res) => {
       `
       SELECT id, username, email, role, password_hash
       FROM users
-      WHERE email = $1
+      WHERE email = $1 AND is_active IS TRUE
       `,
       [email]
     );
@@ -99,16 +98,7 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const token = jwt.sign(
-      {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-      },
-      SECRET,
-      { expiresIn: "1h" }
-    );
+    const token = signToken(user);
 
     res.json({
       success: true,

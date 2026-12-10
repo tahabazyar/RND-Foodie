@@ -1,75 +1,18 @@
 require('dotenv').config();
-require('./db');
-
-const express = require('express');
-const cors = require('cors');
-const app = express();
-
-const { seedAdmin } = require('./seedAdmin');
+const app = require('./app');
 const { initTables } = require('./initTables');
-
-app.use(cors());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-app.use(express.static(__dirname + '/public'));
-
-// ✅ Routers
-const ovenRouter = require('./routes/oven.routes');
-const authRouter = require('./routes/auth.routes');
-const testoRouter = require('./routes/testo.routes');
-const ccpRouter = require('./routes/ccp.routes');
-const rationalOvenRouter = require('./routes/rationalOven.routes');
-const notificationsRouter = require('./routes/notifications.routes');
-const businessDetailsRouter = require('./routes/businessDetails.routes');
-const usersRouter = require('./routes/users.routes');
-const diaryRouter = require('./routes/diary.routes');
-const deliveryRouter = require('./routes/delivery.routes');
-const scheduleRouter = require('./routes/schedule.routes');
-
-// ✅ API Routes
-app.use('/api/oven', ovenRouter);
-app.use('/api/auth', authRouter);
-app.use('/api/testo', testoRouter);
-app.use('/api/ccp', ccpRouter);
-app.use('/api/rational-oven', rationalOvenRouter);
-app.use('/api/notifications', notificationsRouter);
-app.use('/api/business-details', businessDetailsRouter);
-app.use('/api/diary', diaryRouter);
-app.use('/api/delivery', deliveryRouter);
-app.use('/api/users', usersRouter);
-app.use('/api/schedule', scheduleRouter);
-
-// ✅ Database test route
+const { seedAdmin } = require('./seedAdmin');
 const { pool } = require('./db');
-app.get('/api/db-test', async (req, res) => {
-  try {
-    await pool.query('SELECT NOW()');
-    res.json({ success: true, message: 'Database connection successful' });
-  } catch (err) {
-    res.status(500).json({
-      success: false,
-      message: 'Database connection failed',
-      error: err.message,
-    });
-  }
-});
 
-// ✅ Root route
-app.get('/', (req, res) => {
-  res.send('Foodie Control Backend Running');
-});
-
-// ✅ Port
-const PORT = process.env.PORT || 4000;
-
-// ✅ Start server
-app.listen(PORT, async () => {
+async function start() {
   await initTables();
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+  await seedAdmin();
+  const port = process.env.PORT || 4000;
+  app.listen(port, () => console.log(`Server listening on port ${port}`));
+}
 
-  try {
-    await seedAdmin();
-  } catch (error) {
-    console.error('Admin seed warning:', error.message);
-  }
+start().catch(async error => {
+  console.error('Backend startup failed:', error.message);
+  process.exitCode = 1;
+  await pool.end();
 });

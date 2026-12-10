@@ -1,3 +1,4 @@
+import { getAuthHeaders } from "./authHeaders";
 import { useEffect, useState } from "react";
 import DashboardLayout from "./DashboardLayout";
 
@@ -85,15 +86,6 @@ function buildFormFromTask(task: ScheduleTask): TaskFormState {
 function getStoredUser(): LoggedInUser | null {
   const savedUser = localStorage.getItem("user");
   return savedUser ? JSON.parse(savedUser) : null;
-}
-
-function getAuthHeaders() {
-  const token = localStorage.getItem("token");
-
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
 }
 
 function startOfWeek(date: Date) {
@@ -186,7 +178,7 @@ export default function Schedule() {
     }
 
     try {
-      const response = await fetch("/api/users");
+      const response = await fetch("/api/users", { headers: getAuthHeaders() });
       const data = await response.json();
 
       if (data.success) {
