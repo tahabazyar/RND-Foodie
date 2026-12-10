@@ -12,7 +12,7 @@ The wider dashboard is a team project. This personal fork highlights my contribu
 
 ![Testo dashboard showing five safe readings and one alert](docs/images/testo.png)
 
-I built the Testo fridge-monitoring workflow for our team’s food-control dashboard. This synthetic CSV from two fridges produced six readings. The dashboard flagged one above 5°C.
+This synthetic CSV from two fridges produced six readings. The dashboard flagged one above 5°C.
 
 ## How the Testo workflow fits together
 
@@ -20,7 +20,7 @@ I built the Testo fridge-monitoring workflow for our team’s food-control dashb
 | --- | --- |
 | [React and TypeScript dashboard](frontend/src/TestoFridge.tsx) | Reads the selected file, submits the import, displays device and date filters, and exports the displayed rows. |
 | [Express routes](backend/src/routes/testo.routes.js) | Accept CSV imports and manual readings. Provide readings, alerts and device lists to the UI. |
-| [Import service](backend/src/services/testoService.js) | Parses semicolon-delimited sensor data, handles decimal commas, classifies temperatures and reports inserted and skipped readings. |
+| [Import service](backend/src/services/testoService.js) | Uses the [CSV parser](backend/src/services/testoCsv.js) to read sensor columns and decimal commas, then saves each import atomically and reports inserted and skipped readings. |
 | [PostgreSQL schema](backend/src/initTables.js) | Stores readings with a unique external identifier used by the importer's conflict handling. |
 
 The Testo integration accepts exported files. Mock ingestion is also available for development. Oven logging is a separate workflow with a [simulated gateway](simulated-gateway.js).
@@ -54,7 +54,7 @@ DATABASE_URL=postgresql://YOUR_LOCAL_USER:YOUR_LOCAL_PASSWORD@localhost:5432/foo
 JWT_SECRET=REPLACE_WITH_GENERATED_VALUE
 ```
 
-For a local admin account, also set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the API. Use synthetic data for demonstrations. Keep this development setup local pending server-side authorisation review.
+For a local admin account, also set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the API. Use synthetic data for demonstrations. Public registration creates a CHEF account. User administration requires an active MANAGER or ADMIN account.
 
 In one terminal, from the repository root:
 
@@ -74,4 +74,6 @@ npm run dev
 
 Open the Vite address printed in the terminal (normally `http://localhost:5173`). The API uses port 4000. To check database connectivity, open `http://localhost:4000/api/db-test` locally.
 
-**Verification status.** These commands match the package scripts and configuration. A full clean install and browser run remain unverified. The frontend imports Axios without declaring it in the manifest or lockfile, and its TypeScript configuration requests a deprecation setting newer than the locked compiler. See the [frontend notes](frontend/README.md) before attempting a production build.
+## Verification
+
+Run `npm run build` from `frontend/` for the TypeScript check and Vite production build. Run `npm test` from `backend/` with `TEST_DATABASE_URL` pointing to a local PostgreSQL test server. The test role needs permission to create disposable databases. The tests exercise API permissions, overlapping Testo imports and recovery after a rejected file. [GitHub Actions checks](https://github.com/tahabazyar/RND-Foodie/actions)
