@@ -32,11 +32,11 @@ export default function CCPLogs() {
 
   const fetchLogs = async () => {
     try {
-      const response1 = await fetch("http://localhost:4000/api/testo/readings");
+      const response1 = await fetch("/api/testo/readings");
       const data1 = await response1.json();
       setSensorLogs(data1);
 
-      const response2 = await fetch("http://localhost:4000/api/ccp/tasks");
+      const response2 = await fetch("/api/ccp/tasks");
       const data2 = await response2.json();
       setManualLogs(data2);
 

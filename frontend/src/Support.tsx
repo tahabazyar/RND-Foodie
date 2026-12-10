@@ -324,7 +324,7 @@ export default function Support() {
 
     async function loadRecentActivity() {
       try {
-        const response = await fetch("http://localhost:4000/api/notifications");
+        const response = await fetch("/api/notifications");
         const data = await response.json();
 
         if (!ignore && Array.isArray(data)) {

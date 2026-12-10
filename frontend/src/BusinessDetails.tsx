@@ -59,7 +59,7 @@ type BusinessFormSummary = {
   updatedAt: string;
 };
 
-const businessDetailsApi = "http://localhost:4000/api/business-details";
+const businessDetailsApi = "/api/business-details";
 
 const defaultFormData: BusinessDetailsForm = {
   legalName: "",

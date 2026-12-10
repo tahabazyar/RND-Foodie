@@ -28,7 +28,7 @@ export default function Diary() {
 
   const handleSubmit = async () => {
     try {
-      const res = await fetch("http://localhost:4000/api/diary", {
+      const res = await fetch("/api/diary", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -48,7 +48,7 @@ export default function Diary() {
 
   const fetchData = async () => {
     try {
-      const res = await fetch("http://localhost:4000/api/diary");
+      const res = await fetch("/api/diary");
       const result = await res.json();
       setData(Array.isArray(result) ? result : []);
     } catch {

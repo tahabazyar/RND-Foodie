@@ -1,7 +1,7 @@
 // Example API integration using fetch and axios
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:4000/api/oven';
+const API_BASE = '/api/oven';
 
 export async function fetchLogs() {
   const res = await fetch(`${API_BASE}/logs`);
